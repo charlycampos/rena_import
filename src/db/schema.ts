@@ -57,7 +57,7 @@ export const catalogDistrito = sqliteTable("catalog_distrito", {
 export const catalogTipoDocumento = sqliteTable("catalog_tipo_documento", {
     id: integer("id").primaryKey({ autoIncrement: true }),
     nombre: text("nombre").notNull().unique(),
-    abreviatura: text("abreviatura"),
+    codigo: text("codigo"),
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 
@@ -65,6 +65,7 @@ export const catalogTipoDocumento = sqliteTable("catalog_tipo_documento", {
 export const catalogEstadoCivil = sqliteTable("catalog_estado_civil", {
     id: integer("id").primaryKey({ autoIncrement: true }),
     nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo"),
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 
@@ -103,6 +104,7 @@ export const catalogModalidad = sqliteTable("catalog_modalidad", {
 export const catalogMotivoDetencion = sqliteTable("catalog_motivo_detencion", {
     id: integer("id").primaryKey({ autoIncrement: true }),
     nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo"),
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 
@@ -138,6 +140,25 @@ export const catalogDistritoFiscal = sqliteTable("catalog_distrito_fiscal", {
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 
+// Catálogo de Fiscalías
+export const catalogFiscalias = sqliteTable("catalog_fiscalias", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull(),
+    distritoFiscal: text("distrito_fiscal"),
+    codigo: integer("codigo").notNull(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Juzgados
+export const catalogJuzgados = sqliteTable("catalog_juzgados", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull(),
+    distritoFiscal: text("distrito_fiscal"),
+    abreviado: text("abreviado"),
+    codigo: integer("codigo").notNull(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
 // Catálogo de Oficinas RENADESPPLE
 export const catalogOficinaRenadespple = sqliteTable("catalog_oficina_renadespple", {
     id: integer("id").primaryKey({ autoIncrement: true }),
@@ -146,11 +167,67 @@ export const catalogOficinaRenadespple = sqliteTable("catalog_oficina_renadesppl
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 
+// Catálogo de Grado de Instrucción
+export const catalogGradoInstruccion = sqliteTable("catalog_grado_instruccion", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Acciones Tomadas por el MP
+export const catalogAccionesTomadasMP = sqliteTable("catalog_acciones_tomadas_mp", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
 // Catálogo de Tipos de Libertad
 export const catalogTiposLibertad = sqliteTable("catalog_tipos_libertad", {
     id: integer("id").primaryKey({ autoIncrement: true }),
     nombre: text("nombre").notNull().unique(),
-    codigo: integer("codigo").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Situación Jurídica MP
+export const catalogSituacionJuridicaMP = sqliteTable("catalog_situacion_juridica_mp", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Situación Detenido MP
+export const catalogSituacionDetenidoMP = sqliteTable("catalog_situacion_detenido_mp", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Situación Jurídica PJ
+export const catalogSituacionJuridicaPJ = sqliteTable("catalog_situacion_juridica_pj", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Situación Procesal PJ
+export const catalogSituacionProcesalPJ = sqliteTable("catalog_situacion_procesal_pj", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
+    activo: integer("activo", { mode: "boolean" }).default(true),
+});
+
+// Catálogo de Beneficio Penitenciario
+export const catalogBeneficioPenitenciario = sqliteTable("catalog_beneficio_penitenciario", {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nombre: text("nombre").notNull().unique(),
+    codigo: text("codigo").notNull().unique(),
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 
