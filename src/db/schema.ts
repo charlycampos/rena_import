@@ -73,7 +73,7 @@ export const catalogEstadoCivil = sqliteTable("catalog_estado_civil", {
 export const catalogSexo = sqliteTable("catalog_sexo", {
     id: integer("id").primaryKey({ autoIncrement: true }),
     nombre: text("nombre").notNull().unique(),
-    codigo: text("codigo"),
+    codigo: text("codigo").unique(),
     activo: integer("activo", { mode: "boolean" }).default(true),
 });
 

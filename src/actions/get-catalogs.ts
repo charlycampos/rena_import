@@ -16,6 +16,7 @@ import {
     catalogModalidad,
     catalogMotivoDetencion,
     catalogOficinaRenadespple,
+    catalogGradoInstruccion,
 } from '@/db/schema';
 
 export async function getCatalogsForValidation() {
@@ -23,7 +24,7 @@ export async function getCatalogsForValidation() {
         const [
             delitos, paises, departamentos, provincias, distritos,
             tiposDocumento, estadosCiviles, sexos, unidadesPoliciales,
-            subUnidadesPnp, modalidades, motivosDetencion, oficinas
+            subUnidadesPnp, modalidades, motivosDetencion, oficinas, gradosInstruccion
         ] = await Promise.all([
             db.select().from(catalogDelitos).where(eq(catalogDelitos.activo, true)),
             db.select().from(catalogPais).where(eq(catalogPais.activo, true)),
@@ -38,6 +39,7 @@ export async function getCatalogsForValidation() {
             db.select().from(catalogModalidad).where(eq(catalogModalidad.activo, true)),
             db.select().from(catalogMotivoDetencion).where(eq(catalogMotivoDetencion.activo, true)),
             db.select().from(catalogOficinaRenadespple).where(eq(catalogOficinaRenadespple.activo, true)),
+            db.select().from(catalogGradoInstruccion).where(eq(catalogGradoInstruccion.activo, true)),
         ]);
 
         console.log(`Catálogos cargados: ${estadosCiviles.length} estados civiles, ${motivosDetencion.length} motivos.`);
@@ -73,6 +75,7 @@ export async function getCatalogsForValidation() {
             subUnidadesPnp: subUnidadesPnp.map(s => s.nombre.trim()),
             modalidades: delitos.map(d => d.nombre.trim()),
             motivosDetencion: motivosDetencion.map(m => m.nombre.trim()),
+            gradosInstruccion: gradosInstruccion.map(g => g.nombre.trim()),
             oficinas: oficinas.map(o => o.nombre.trim()),
 
             // Data extra para componentes inteligentes

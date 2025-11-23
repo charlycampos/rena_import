@@ -17,6 +17,7 @@ export interface Catalogs {
     subUnidadesPnp: string[];
     modalidades: string[];
     motivosDetencion: string[];
+    gradosInstruccion: string[];
     ubigeoFull?: {
         distrito: string;
         provincia: string;

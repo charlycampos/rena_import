@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Cloud, Upload, FileSpreadsheet, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
 import { uploadFile } from '@/actions/upload';
+import { validateGenderFromData } from '@/actions/validateGenderFromData';
 import ValidationTable from './validation-table';
 import OfficeSelectionModal from './office-selection-modal';
 import { getCatalogsForValidation } from '@/actions/get-catalogs';
@@ -15,6 +16,7 @@ export default function ExcelImport() {
     const [dragActive, setDragActive] = useState(false);
     const [showOfficeModal, setShowOfficeModal] = useState(false);
     const [offices, setOffices] = useState<string[]>([]);
+    const [genderIssues, setGenderIssues] = useState<Set<number>>(new Set());
 
     // Cargar oficinas al iniciar
     // Cargar oficinas al iniciar
@@ -70,6 +72,23 @@ export default function ExcelImport() {
             if (result.success && result.data) {
                 setResults(result.data);
                 setShowOfficeModal(true);
+
+                // Ejecutar validación de género con los datos parseados
+                console.log('🔍 Ejecutando validación de género...');
+                const rawData = result.data.map(r => r.data);
+                validateGenderFromData(rawData)
+                    .then(validationResult => {
+                        if (validationResult.success && validationResult.inconsistencies) {
+                            const issueIndexes = new Set<number>(
+                                validationResult.inconsistencies.map((issue: any) => issue.rowIndex as number)
+                            );
+                            setGenderIssues(issueIndexes);
+                            console.log(`✅ Validación de género completada: ${issueIndexes.size} inconsistencias`);
+                        } else {
+                            console.error('❌ Error en validación de género:', validationResult.error);
+                        }
+                    })
+                    .catch(err => console.error('Error ejecutando validación:', err));
             } else {
                 alert('Error al procesar el archivo: ' + (result.error || 'Error desconocido'));
                 setUploading(false);
@@ -119,7 +138,12 @@ export default function ExcelImport() {
                     />
                 )}
                 {!showOfficeModal && (
-                    <ValidationTable results={results} onReset={handleReset} fileName={file?.name || 'Importación'} />
+                    <ValidationTable
+                        results={results}
+                        onReset={handleReset}
+                        fileName={file?.name || 'Importación'}
+                        genderIssues={genderIssues}
+                    />
                 )}
             </div>
         );

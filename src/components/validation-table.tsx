@@ -16,14 +16,16 @@ interface ValidationTableProps {
     results: ValidationResult[];
     fileName: string;
     onReset: () => void;
+    genderIssues?: Set<number>;
 }
 
-export default function ValidationTable({ results: initialResults, fileName, onReset }: ValidationTableProps) {
+export default function ValidationTable({ results: initialResults, fileName, onReset, genderIssues }: ValidationTableProps) {
     const [results, setResults] = useState<ValidationResult[]>(initialResults || []);
     const [catalogs, setCatalogs] = useState<Catalogs | null>(null);
     const [filter, setFilter] = useState<'all' | 'valid' | 'invalid'>('all');
     const [searchTerm, setSearchTerm] = useState('');
     const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+    const [localGenderIssues, setLocalGenderIssues] = useState<Set<number>>(genderIssues || new Set());
 
     const [modalState, setModalState] = useState<{
         isOpen: boolean;
@@ -100,7 +102,7 @@ export default function ValidationTable({ results: initialResults, fileName, onR
         'departamentoDetencion', 'provinciaDetencion', 'distritoDetencion',
         'departamentoNacimiento', 'provinciaNacimiento', 'distritoNacimiento',
         'estadoCivil', 'sexo', 'modalidad', 'motivoDetencion',
-        'nombreSubUnidad'
+        'nombreSubUnidad', 'gradoProfesional'
     ];
 
     const handleCellClick = (result: ValidationResult, field: keyof ValidationResult['data'], fieldName: string) => {
@@ -134,6 +136,7 @@ export default function ValidationTable({ results: initialResults, fileName, onR
                     distritoNacimiento: catalogs.distritos,
                     estadoCivil: catalogs.estadosCiviles,
                     sexo: catalogs.sexos,
+                    gradoProfesional: catalogs.gradosInstruccion || [],
                     // tipoDelito y subTipoDelito NO tienen validación de catálogo
                     modalidad: catalogs.modalidades,
                     motivoDetencion: catalogs.motivosDetencion,
@@ -180,6 +183,15 @@ export default function ValidationTable({ results: initialResults, fileName, onR
 
     const handleUpdateValue = (rowIndex: number, field: string, newValue: string) => {
         console.log('💾 handleUpdateValue called:', { rowIndex, field, newValue });
+
+        // Si se está corrigiendo el campo sexo, remover de gender issues
+        if (field === 'sexo') {
+            setLocalGenderIssues(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(rowIndex);
+                return newSet;
+            });
+        }
 
         // Crear un nuevo array con objetos completamente nuevos
         const updatedResults = results.map((result, index) => {
@@ -285,6 +297,30 @@ export default function ValidationTable({ results: initialResults, fileName, onR
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') handleInlineSave();
         if (e.key === 'Escape') setEditingCell(null);
+    };
+
+    // Función para formatear fechas a DD/MM/AAAA
+    const formatDate = (dateStr: string | undefined): string => {
+        if (!dateStr) return '';
+
+        // Si ya está en formato DD/MM/AAAA, devolverlo tal cual
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
+            return dateStr;
+        }
+
+        // Intentar parsear diferentes formatos
+        try {
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr; // Si no es válida, devolver original
+
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+
+            return `${day}/${month}/${year}`;
+        } catch {
+            return dateStr; // Si hay error, devolver original
+        }
     };
 
     const getFieldError = (result: ValidationResult, field: keyof ValidationResult['data']) => {
@@ -483,6 +519,10 @@ export default function ValidationTable({ results: initialResults, fileName, onR
                                                 const value = result.data[col.key as keyof ValidationResult['data']] || '';
                                                 const error = getFieldError(result, col.key as keyof ValidationResult['data']);
                                                 const hasError = !!error;
+
+                                                // Detectar si es campo sexo con inconsistencia de género
+                                                const hasGenderIssue = col.key === 'sexo' && localGenderIssues?.has(result.rowIndex);
+
                                                 const isEditing = editingCell?.rowIndex === result.rowIndex && editingCell?.field === col.key;
 
                                                 return (
@@ -502,6 +542,9 @@ export default function ValidationTable({ results: initialResults, fileName, onR
                                                                 col.key === 'apellidoMaternoMadre' ||
                                                                 col.key === 'nombresMadre';
 
+                                                            // Verificar si es un campo de catálogo
+                                                            const isCatalogField = catalogFields.includes(col.key);
+
                                                             if (isUbigeoNacimiento && !isEditing) {
                                                                 handleCellClick(result, col.key as keyof ValidationResult['data'], col.label);
                                                             } else if (isParentField && !isEditing) {
@@ -511,6 +554,12 @@ export default function ValidationTable({ results: initialResults, fileName, onR
                                                                     field: col.key,
                                                                     value: String(result.data[col.key as keyof ValidationResult['data']] || '')
                                                                 });
+                                                            } else if (hasGenderIssue && !isEditing) {
+                                                                // Permitir edición en sexo con problema de género
+                                                                handleCellClick(result, col.key as keyof ValidationResult['data'], col.label);
+                                                            } else if (isCatalogField && !isEditing) {
+                                                                // Permitir click en cualquier campo de catálogo
+                                                                handleCellClick(result, col.key as keyof ValidationResult['data'], col.label);
                                                             } else if (hasError && !isEditing) {
                                                                 handleCellClick(result, col.key as keyof ValidationResult['data'], col.label);
                                                             }
@@ -519,12 +568,14 @@ export default function ValidationTable({ results: initialResults, fileName, onR
                                                             "px-4 py-2.5 text-sm border-r border-gray-50 last:border-0 whitespace-nowrap relative transition-all",
                                                             hasError
                                                                 ? "bg-red-50/60 text-red-900 font-medium cursor-pointer hover:bg-red-100 ring-inset hover:ring-1 hover:ring-red-300"
-                                                                : (col.key === 'departamentoNacimiento' || col.key === 'provinciaNacimiento' || col.key === 'distritoNacimiento')
-                                                                    ? "text-gray-700 cursor-pointer hover:bg-blue-50 transition-colors"
-                                                                    : (col.key === 'apellidoPaternoPadre' || col.key === 'apellidoMaternoPadre' || col.key === 'nombresPadre' ||
-                                                                        col.key === 'apellidoPaternoMadre' || col.key === 'apellidoMaternoMadre' || col.key === 'nombresMadre')
-                                                                        ? "text-gray-700 cursor-text hover:bg-green-50 transition-colors"
-                                                                        : "text-gray-700 cursor-default",
+                                                                : hasGenderIssue
+                                                                    ? "bg-red-100 text-red-900 font-bold cursor-pointer hover:bg-red-200 ring-2 ring-red-400"
+                                                                    : (col.key === 'departamentoNacimiento' || col.key === 'provinciaNacimiento' || col.key === 'distritoNacimiento')
+                                                                        ? "text-gray-700 cursor-pointer hover:bg-blue-50 transition-colors"
+                                                                        : (col.key === 'apellidoPaternoPadre' || col.key === 'apellidoMaternoPadre' || col.key === 'nombresPadre' ||
+                                                                            col.key === 'apellidoPaternoMadre' || col.key === 'apellidoMaternoMadre' || col.key === 'nombresMadre')
+                                                                            ? "text-gray-700 cursor-text hover:bg-green-50 transition-colors"
+                                                                            : "text-gray-700 cursor-default",
                                                             isEditing && "p-0 bg-white ring-2 ring-indigo-500 z-10"
                                                         )}
                                                     >
@@ -543,8 +594,21 @@ export default function ValidationTable({ results: initialResults, fileName, onR
                                                         ) : (
                                                             <div className="flex items-center justify-between gap-2">
                                                                 <span className="truncate max-w-[200px]">
-                                                                    {value || <span className="text-gray-300 italic text-xs">Vacío</span>}
+                                                                    {(() => {
+                                                                        // Formatear fechas
+                                                                        if (col.key === 'fechaNacimiento' || col.key === 'fechaDetencion' || col.key === 'fechaLibertad') {
+                                                                            const formattedDate = formatDate(value);
+                                                                            return formattedDate || <span className="text-gray-300 italic text-xs">Vacío</span>;
+                                                                        }
+                                                                        return value || <span className="text-gray-300 italic text-xs">Vacío</span>;
+                                                                    })()}
                                                                 </span>
+                                                                {hasGenderIssue && (
+                                                                    <div className="flex items-center gap-1">
+                                                                        <AlertCircle className="w-3.5 h-3.5 text-red-600 flex-shrink-0" />
+                                                                        <span className="text-[10px] text-red-700 font-bold uppercase">Verificar</span>
+                                                                    </div>
+                                                                )}
                                                                 {hasError && (
                                                                     <div className="flex items-center gap-1">
                                                                         <Edit2 className="w-3 h-3 text-red-400 opacity-0 group-hover:opacity-100 transition-opacity" />

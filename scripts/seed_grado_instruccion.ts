@@ -2,12 +2,12 @@ import { db } from "../src/db";
 import { catalogGradoInstruccion } from "../src/db/schema";
 
 const data = [
-    { nombre: "n", codigo: "NO REGISTRA" },
-    { nombre: "a", codigo: "ANALFABETO" },
-    { nombre: "p", codigo: "PRIMARIA" },
-    { nombre: "s", codigo: "SECUNDARIA" },
-    { nombre: "su", codigo: "SUPERIOR" },
-    { nombre: "t", codigo: "TECNICO" },
+    { nombre: "NO REGISTRA", codigo: "n" },
+    { nombre: "ANALFABETO", codigo: "a" },
+    { nombre: "PRIMARIA", codigo: "p" },
+    { nombre: "SECUNDARIA", codigo: "s" },
+    { nombre: "SUPERIOR", codigo: "su" },
+    { nombre: "TECNICO", codigo: "t" },
 ];
 
 async function main() {

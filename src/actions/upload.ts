@@ -21,9 +21,7 @@ export async function uploadFile(formData: FormData) {
             return { success: false, error: 'El archivo no contiene datos válidos o no se pudo leer.' };
         }
 
-        console.log(`📥 Archivo parseado: ${data.length} registros`)
-
-            ;
+        console.log(`📥 Archivo parseado: ${data.length} registros`);
 
         // Obtener catálogos de la BD
         const catalogs = await getCatalogsForValidation();
